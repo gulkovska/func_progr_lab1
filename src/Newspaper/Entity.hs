@@ -5,8 +5,6 @@
 
 {-# OPTIONS_GHC -Wno-orphans #-}
 
-
-.
 module Newspaper.Entity
     ( Entity(..)
     , Repository(..)
