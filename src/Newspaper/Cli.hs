@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings   #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 
--- | Інтерактивний консольний інтерфейс інформаційної системи.
+
 module Newspaper.Cli
     ( runCli
     ) where
@@ -25,9 +25,7 @@ import Newspaper.Entity
 import Newspaper.Queries
 import Newspaper.Types
 
---------------------------------------------------------------------------------
--- Допоміжні функції вводу/виводу
---------------------------------------------------------------------------------
+
 
 runCli :: Connection -> IO ()
 runCli conn = do
@@ -157,9 +155,7 @@ printHeader columns = do
 printRow :: [String] -> IO ()
 printRow = putStrLn . intercalate " | "
 
---------------------------------------------------------------------------------
--- Головне меню
---------------------------------------------------------------------------------
+
 
 mainMenu :: Connection -> IO ()
 mainMenu conn = do

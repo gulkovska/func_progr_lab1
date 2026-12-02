@@ -5,13 +5,8 @@
 
 {-# OPTIONS_GHC -Wno-orphans #-}
 
--- | Узагальнений шар доступу до даних.
---
--- Тут демонструється головна ідея лабораторної роботи:
--- типовий клас 'Entity' описує метадані та перетворення сутності,
--- типовий клас 'Repository' — універсальні CRUD-операції,
--- а конкретні типи ('Author', 'Article', ...) отримують поведінку
--- через 'instance'.
+
+.
 module Newspaper.Entity
     ( Entity(..)
     , Repository(..)
@@ -31,52 +26,48 @@ import Database.MySQL.Simple.Result (Result(..))
 
 import Newspaper.Types
 
--- | Обгортка над списком параметрів довільної довжини.
---
--- Стандартні екземпляри 'QueryParams' у mysql-simple існують лише
--- для кортежів фіксованої арності. Ця обгортка дозволяє будувати
--- INSERT/UPDATE зі списком полів, визначеним у екземплярі 'Entity'.
+
 newtype Params = Params [Action]
 
 instance QueryParams Params where
     renderParams (Params actions) = actions
 
--- | Метадані сутності та перетворення між Haskell-записом і рядком MySQL.
+
 class QueryResults a => Entity a where
-    -- | Українська назва сутності для повідомлень.
+  
     entityTitle :: Proxy a -> String
 
-    -- | Назва таблиці в MySQL.
+    
     tableName :: Proxy a -> String
 
-    -- | Назва стовпця первинного ключа.
+   
     idColumn :: Proxy a -> String
 
-    -- | Отримати ідентифікатор (Nothing — запис ще не збережено).
+   
     entityId :: a -> Maybe Int
 
-    -- | Присвоїти ідентифікатор після INSERT.
+   
     setEntityId :: Int -> a -> a
 
-    -- | Коротке текстове представлення для списків і підтверджень.
+  
     entityLabel :: a -> String
 
-    -- | Стовпці для SELECT (у порядку 'QueryResults').
+   
     selectColumns :: Proxy a -> [String]
 
-    -- | Стовпці для INSERT (без id).
+  
     insertColumns :: Proxy a -> [String]
 
-    -- | Значення для INSERT (у порядку 'insertColumns').
+   
     insertActions :: a -> [Action]
 
-    -- | Присвоєння для UPDATE (без id).
+   
     updateAssignments :: Proxy a -> [String]
 
-    -- | Значення для UPDATE (у порядку 'updateAssignments').
+   
     updateActions :: a -> [Action]
 
-    -- Похідні запити; їх не потрібно переписувати в кожному instance.
+   
 
     selectAllQuery :: Proxy a -> Query
     selectAllQuery p = fromString $
@@ -107,8 +98,7 @@ class QueryResults a => Entity a where
     deleteQuery p = fromString $
         "DELETE FROM `" ++ tableName p ++ "` WHERE `" ++ idColumn p ++ "` = ?"
 
--- | Універсальний репозиторій. Усі методи мають реалізації за
--- замовчуванням, тому екземпляри виглядають як @instance Repository Author@.
+
 class Entity a => Repository a where
     listAll :: Connection -> IO [a]
     listAll conn = query_ conn (selectAllQuery (Proxy @a))
@@ -117,13 +107,13 @@ class Entity a => Repository a where
     findById conn ident =
         listToMaybe <$> query conn (selectByIdQuery (Proxy @a)) (Only ident)
 
-    -- | INSERT; повертає згенерований AUTO_INCREMENT ідентифікатор.
+   
     create :: Connection -> a -> IO Int
     create conn value = do
         _ <- execute conn (insertQuery (Proxy @a)) (Params (insertActions value))
         fromIntegral <$> insertID conn
 
-    -- | UPDATE за id; повертає True, якщо рядок існував.
+   
     updateEntity :: Connection -> a -> IO Bool
     updateEntity conn value =
         case entityId value of
@@ -133,7 +123,7 @@ class Entity a => Repository a where
                     (Params (updateActions value ++ [render ident]))
                 pure (affected > 0)
 
-    -- | DELETE за id, взятим із сутності; повертає True, якщо рядок видалено.
+  
     deleteEntity :: Connection -> a -> IO Bool
     deleteEntity conn value =
         case entityId value of
@@ -142,7 +132,7 @@ class Entity a => Repository a where
                 affected <- execute conn (deleteQuery (Proxy @a)) (Only ident)
                 pure (affected > 0)
 
-    -- | INSERT або UPDATE залежно від наявності id.
+  
     saveEntity :: Connection -> a -> IO Int
     saveEntity conn value =
         case entityId value of
@@ -151,9 +141,6 @@ class Entity a => Repository a where
                 _ <- updateEntity conn value
                 pure ident
 
---------------------------------------------------------------------------------
--- QueryResults: перетворення рядка MySQL у Haskell-запис
---------------------------------------------------------------------------------
 
 instance QueryResults Author where
     convertResults [fId, fName, fEmail, fDept] [vId, vName, vEmail, vDept] =
@@ -219,9 +206,7 @@ instance QueryResults Statistic where
                   (convert fLikes vLikes)
     convertResults fields values = convertError fields values 4
 
---------------------------------------------------------------------------------
--- Entity: метадані кожної таблиці
---------------------------------------------------------------------------------
+
 
 instance Entity Author where
     entityTitle _ = "автор"
