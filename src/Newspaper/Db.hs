@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings   #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 
--- | Підключення до MySQL, створення схеми та початкове наповнення.
+
 module Newspaper.Db
     ( DbConfig(..)
     , loadDbConfig
@@ -23,7 +23,6 @@ import Text.Read (readMaybe)
 import Newspaper.Entity
 import Newspaper.Types
 
--- | Параметри підключення (можна перевизначити змінними середовища).
 data DbConfig = DbConfig
     { dbHost     :: String
     , dbPort     :: Word
@@ -49,7 +48,7 @@ loadDbConfig = do
   where
     envOr key fallback = fromMaybe fallback <$> lookupEnv key
 
--- | Підключитися до сервера, створити базу (якщо потрібно) і вибрати її.
+
 connectDb :: DbConfig -> IO Connection
 connectDb cfg = do
     conn <- connect defaultConnectInfo
@@ -159,7 +158,7 @@ schemaStatements =
       \ ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     ]
 
--- | Додати демонстраційні дані, якщо таблиця авторів порожня.
+
 seedIfEmpty :: Connection -> IO ()
 seedIfEmpty conn = do
     [Only count] <- query_ conn "SELECT COUNT(*) FROM authors" :: IO [Only Int]

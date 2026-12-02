@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
--- | Готові запити для звітів і детальних карток.
+
 module Newspaper.Queries
     ( ArticleRow
     , MaterialRow
@@ -103,7 +103,7 @@ articleStatistic :: Connection -> Int -> IO [(Int, Int)]
 articleStatistic conn articleId = query conn
     "SELECT views, likes FROM statistics WHERE article_id = ?" (Only articleId)
 
--- | INSERT ... ON DUPLICATE KEY UPDATE без залежності від версії MySQL.
+
 upsertStatistic :: Connection -> Int -> Int -> Int -> IO ()
 upsertStatistic conn articleId views likes = do
     updated <- execute conn
@@ -115,9 +115,7 @@ upsertStatistic conn articleId views likes = do
             (articleId, views, likes))
         else pure ()
 
---------------------------------------------------------------------------------
--- Звіти
---------------------------------------------------------------------------------
+
 
 topByViews :: Connection -> IO [(Int, Text, Int, Int)]
 topByViews conn = query_ conn

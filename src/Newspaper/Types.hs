@@ -1,7 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
--- | Модель предметної області інформаційної системи
--- "Мережева газета факультету".
+
 module Newspaper.Types
     ( Author(..)
     , Category(..)
@@ -105,7 +104,7 @@ materialTypeLabel TextMaterial    = "стаття"
 materialTypeLabel GraphicMaterial = "графіка"
 materialTypeLabel VideoMaterial   = "відео"
 
--- | Розбір типу матеріалу з підказки користувача.
+
 parseMaterialType :: String -> Maybe MaterialType
 parseMaterialType raw =
     case map toLower raw of
